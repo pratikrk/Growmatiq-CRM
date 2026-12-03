@@ -105,7 +105,7 @@ task row; exists because the API may not call Context.
 
 `sweepBlankFacts` (`lib/blank-facts.ts`) applies every pending suggestion whose field is
 still empty and clears the ones that have stopped saying anything. It runs at the top of
-`schedules/dispatch.ts`, every minute, over **every contact in the workspace** — it is a
+`schedules/dispatch.ts`, on every dispatch tick, over **every contact in the workspace** — it is a
 database pass with no session, no model, no task row and no credits, so there is nothing
 to ration and nobody to scope it to.
 
@@ -124,7 +124,7 @@ to ration and nobody to scope it to.
 
 ### Stale rows are closed on the dispatch tick
 
-`reconcileStaleTasks` (`lib/stale-tasks.ts`) runs before `drainAll`, every minute. Like
+`reconcileStaleTasks` (`lib/stale-tasks.ts`) runs before `drainAll`, on every dispatch tick. Like
 the blank-field pass it is a database pass with no session, no model and no credits. It
 closes rows that are provably done or provably dead, so the queue a rep reads is the
 work that is actually happening.

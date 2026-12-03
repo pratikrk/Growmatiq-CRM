@@ -98,6 +98,28 @@ the live database. On 2026-08-01 eleven migrations landed on Neon from a laptop.
    auto-loads the working directory's `.env` while Prisma's CLI only sees
    `@crm/env/load`.
 
+## Vercel Hobby runs each cron once a day
+
+A Hobby team refuses a deploy with a cron job that runs more than once a day. On
+Vercel, every eve schedule becomes a cron job too. So two clocks run once a day, at
+03:00 UTC, and an outside scheduler calls the same endpoints more often:
+
+| Endpoint | Method | Header | Every |
+| --- | --- | --- | --- |
+| `<api>/internal/sync/mailboxes` | `GET` or `POST` | `Authorization: Bearer <CRON_SECRET>` | 5 minutes |
+| `<agent>/internal/crm/dispatch` | `POST` | `Authorization: Bearer <AGENT_BRIDGE_SECRET>` | 5 minutes |
+
+- **The daily Vercel cron is the backstop.** If the outside scheduler stops, mail
+  sync and dispatch still run once a day.
+- **`/internal/crm/dispatch` is not the whole schedule.** It reconciles stale tasks
+  and drains both lanes and queued agent runs. It does not fill blank fields from
+  suggestions, start scheduled team agents, or continue queued builder chats.
+  Those wait for the daily tick.
+- **The poke still dispatches at once.** A row the API writes reaches the agent
+  without a clock, when `AGENT_BRIDGE_SECRET` is set on both.
+- **On Vercel Pro, revert both schedules** in `apps/api/vercel.json` and
+  `apps/agent/agent/schedules/dispatch.ts`.
+
 ## Migrations run on the production deploy, and nowhere else
 
 `apps/api/scripts/build-func.mjs` runs `prisma migrate deploy` during the crm-api
