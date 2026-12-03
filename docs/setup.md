@@ -117,8 +117,10 @@ Vercel, every eve schedule becomes a cron job too. So two clocks run once a day,
   Those wait for the daily tick.
 - **The poke still dispatches at once.** A row the API writes reaches the agent
   without a clock, when `AGENT_BRIDGE_SECRET` is set on both.
-- **On Vercel Pro, revert both schedules** in `apps/api/vercel.json` and
-  `apps/agent/agent/schedules/dispatch.ts`.
+- **The API's cron comes from `apps/api/scripts/build-func.mjs`.** It writes the
+  Build Output `config.json`, and Vercel reads that file, not `apps/api/vercel.json`.
+- **On Vercel Pro, revert the schedules** in `apps/api/scripts/build-func.mjs`,
+  `apps/api/vercel.json` and `apps/agent/agent/schedules/dispatch.ts`.
 
 ## Migrations run on the production deploy, and nowhere else
 
