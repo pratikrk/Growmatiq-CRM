@@ -34,7 +34,9 @@ export default function DealsPage({
 					</PageShellDescription>
 				</PageShellHeading>
 				<PageShellActions>
-					<DealsViewToggle />
+					<Suspense fallback={null}>
+						<DealsViewToggle />
+					</Suspense>
 					<CreateDealSheet />
 				</PageShellActions>
 			</PageShellHeader>
